@@ -20,12 +20,17 @@
   - SHA-256 IP-hashed sliding-window rate limiter (`RATE_LIMIT_PER_MIN`, `RATE_LIMIT_PER_DAY`, `IP_HASH_SALT`), optional `AUTH_MODE=token` constant-time Bearer guard, and server-side `MAX_FRAME_BYTES` / `MAX_KEYFRAMES_PER_RUN` enforcement (`api/app/services/security.py`).
   - Optional PostgreSQL 16 persistence via `psycopg3` (`api/app/services/persistence.py`, `GET /api/v1/runs`, `ENABLE_DB_PERSISTENCE`) storing strictly redacted steps matching `sql/001_schema.sql` with graceful offline fallback.
   - Deploy configs: `api/Dockerfile`, `render.yaml` (Render Free), `web/vercel.json` (Vercel Hobby), updated `docker-compose.yml`, and full `README.md` deploy + 60s Demo GIF guide.
-- [x] Verified full quality gates: `ruff check .`, `ruff format --check .`, `pytest -q` (37 passed), `python -m evals.run_evals` (`12/12 passed`, `100%` syntax valid, `100%` zero secret leaks), and `web/` `npm run typecheck`, `npm run lint`, `npm run build`.
+- [x] Isolated PostgreSQL 16 schema into `screen_to_sop` (`sql/001_schema.sql`, `api/app/services/persistence.py`, `docs/adr/0002-shared-supabase-schema-isolation.md`) for safe shared Supabase Free deployment alongside existing projects:
+  - `CREATE SCHEMA IF NOT EXISTS screen_to_sop;` + `REVOKE ALL` from `PUBLIC`, `anon`, and `authenticated` (`0` Supabase Security Linter warnings, local Docker PG16 compatible).
+  - Explicit `screen_to_sop.*` prefixes on all DDL & SQL queries (zero reliance on session `search_path`).
+  - Bounded PgBouncer-safe `psycopg_pool.ConnectionPool` (`min_size=0`, `max_size=3`, `prepare_threshold=None`) wired with FastAPI `lifespan` shutdown cleanup.
+- [x] Verified full quality gates: `ruff check .`, `ruff format --check .`, `pytest -q` (40 passed), `python -m evals.run_evals` (`12/12 passed`, `100%` syntax valid, `100%` zero secret leaks), and `web/` `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## 🔄 Remaining Manual Launch Steps (Human Actions)
-1. Push branch `main` to GitHub and confirm GitHub Actions (`backend-quality-gate` + `frontend-quality-gate`) are green.
-2. Deploy backend via Render Blueprint (`render.yaml`) and frontend via Vercel Hobby (`web/`, setting `BACKEND_API_URL` to the Render URL); optionally run `sql/001_schema.sql` on Supabase Free and set `DATABASE_URL` + `ENABLE_DB_PERSISTENCE=true`.
-3. Record the 60-second Demo GIF (`docs/assets/demo.gif`) following the script in `README.md` and uncomment the image link in `README.md`.
+1. **Shared Supabase Free (Optional DB persistence):** Run `sql/001_schema.sql` in the existing Supabase SQL Editor to create the isolated `screen_to_sop` schema (`0` collisions with `public.*`, `0` Security Linter warnings).
+2. **Render Free:** New → Blueprint → select this repo (`render.yaml`) and set `GEMINI_API_KEY` + `ALLOWED_ORIGINS` (plus `DATABASE_URL` using Transaction Pooler `port 6543` + `ENABLE_DB_PERSISTENCE=true` if enabling Supabase persistence).
+3. **Vercel Hobby:** Import this repo → set Root Directory to `web` → add `BACKEND_API_URL=https://<render-url>.onrender.com`.
+4. **Demo GIF (separate):** Record the 60-second Demo GIF (`docs/assets/demo.gif`) following `README.md` and uncomment the image link in `README.md`.
 
 ## 🚧 Blockers / Gotchas for Next Agent
 - Local virtualenv lives at `api/.venv` (managed by `uv`; use `uv pip install --python .\.venv\Scripts\python.exe -e ".[dev]"`).

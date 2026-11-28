@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     api_auth_token: str = ""
     database_url: str = "postgresql://postgres:postgres@localhost:5432/screen_to_sop"
     enable_db_persistence: bool = False
+    db_pool_max_size: int = 3
 
     gemini_api_key: str = ""
     gemini_fast_model: str = "gemini-2.5-flash-lite"

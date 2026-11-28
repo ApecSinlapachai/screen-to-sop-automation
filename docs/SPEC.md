@@ -17,7 +17,7 @@
 - [ ] Client-side screen capture (`MediaRecorder`) / short video upload (<= 90s) + Canvas pixel-diff keyframe extraction (`6–14` frames).
 - [ ] 3 pre-recorded synthetic sample workflows for 15-second no-login HR testing.
 - [ ] FastAPI SSE pipeline: Multimodal extraction → Secret/PII-to-`.env` Sanitizer → SOP Composer → Playwright/n8n Script Synthesizer → Verification Harness (`ast.parse`, forbidden-op scan, secret scan, n8n schema check).
-- [ ] PostgreSQL 16 persistence (`workflow_runs`, `workflow_steps`, `eval_runs`).
+- [x] PostgreSQL 16 persistence isolated in `screen_to_sop` schema (`screen_to_sop.workflow_runs`, `screen_to_sop.workflow_steps`, `screen_to_sop.eval_runs`) for safe shared Supabase Free deployment (`psycopg_pool`, `prepare_threshold=None`, `max_size=3`).
 - [ ] 12-case Golden Eval Set + GitHub Actions CI + `60-Second Demo GIF`.
 
 ### 🚫 Out-of-Scope (Explicitly Not Building Now)

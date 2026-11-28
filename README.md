@@ -68,8 +68,8 @@ docker compose up --build
 This boots PostgreSQL 16 (auto-initialized from `sql/001_schema.sql`) and the FastAPI API on `http://localhost:8000` with `ENABLE_DB_PERSISTENCE=true`.
 
 ## `$0/mo` Cloud Deployment Guide
-1. **Database (Optional — Supabase Free):** Create a Supabase project and run [`sql/001_schema.sql`](sql/001_schema.sql) in the SQL Editor.
-2. **Backend (Render Free):** Connect this repo to Render using [`render.yaml`](render.yaml). Set `GEMINI_API_KEY`, `ALLOWED_ORIGINS` (your Vercel URL), and optionally `DATABASE_URL` + `ENABLE_DB_PERSISTENCE=true`.
+1. **Database (Optional — Shared Supabase Free):** In your existing Supabase Free project's SQL Editor, run [`sql/001_schema.sql`](sql/001_schema.sql). All tables are isolated in the `screen_to_sop` schema (`REVOKE ALL` from `PUBLIC`/`anon`/`authenticated` for `0` Security Linter warnings) and the API uses a PgBouncer-safe pool (`prepare_threshold=None`, `max_size=3`) compatible with Transaction Pooler (`port 6543`).
+2. **Backend (Render Free):** Connect this repo to Render using [`render.yaml`](render.yaml). Set `GEMINI_API_KEY`, `ALLOWED_ORIGINS` (your Vercel URL), and optionally `DATABASE_URL` (Supabase Transaction Pooler `port 6543`) + `ENABLE_DB_PERSISTENCE=true`.
 3. **Frontend (Vercel Hobby):** Import the repo in Vercel with Root Directory set to `web/`, and configure one server-side environment variable:
    ```text
    BACKEND_API_URL=https://<your-render-service>.onrender.com
@@ -87,5 +87,5 @@ This boots PostgreSQL 16 (auto-initialized from `sql/001_schema.sql`) and the Fa
 ## Documentation (SSOT)
 - **Scope & Acceptance Criteria:** [`docs/SPEC.md`](docs/SPEC.md)
 - **Live Progress & Handoff:** [`docs/PROGRESS.md`](docs/PROGRESS.md)
-- **Architecture Decisions:** [`docs/adr/0001-client-side-keyframes-and-free-tier-stack.md`](docs/adr/0001-client-side-keyframes-and-free-tier-stack.md)
+- **Architecture Decisions:** [`docs/adr/0001-client-side-keyframes-and-free-tier-stack.md`](docs/adr/0001-client-side-keyframes-and-free-tier-stack.md), [`docs/adr/0002-shared-supabase-schema-isolation.md`](docs/adr/0002-shared-supabase-schema-isolation.md)
 - **Database Schema:** [`sql/001_schema.sql`](sql/001_schema.sql)

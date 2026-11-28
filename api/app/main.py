@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -47,12 +48,21 @@ rate_limiter = SlidingWindowRateLimiter(
 )
 repository = WorkflowRepository(
     settings.database_url if settings.enable_db_persistence else "",
+    max_size=settings.db_pool_max_size,
 )
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    yield
+    repository.close()
+
 
 app = FastAPI(
     title="screen-to-sop-automation API",
     version="0.1.0",
     description="Multimodal screen-to-SOP and verified automation script backend.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

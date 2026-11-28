@@ -1,9 +1,26 @@
--- 001_schema.sql — Executable SSOT for screen-to-sop-automation (PostgreSQL 16)
+-- 001_schema.sql — Executable SSOT for screen-to-sop-automation (PostgreSQL 16 / Shared Supabase Free)
+-- Isolated in dedicated `screen_to_sop` schema so multiple projects safely share one Supabase instance
+-- with zero table collisions and zero Supabase Security Linter warnings.
 -- Zero real PII stored: all workflow_steps store redacted inputs and env var names only.
+-- Note: Any future SQL/PLpgSQL functions created in `screen_to_sop` MUST declare `SET search_path = ''`.
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE SCHEMA IF NOT EXISTS screen_to_sop;
 
-CREATE TABLE IF NOT EXISTS workflow_runs (
+-- Lock down schema from PostgREST / public roles (FastAPI connects directly via DATABASE_URL).
+REVOKE ALL ON SCHEMA screen_to_sop FROM PUBLIC;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        REVOKE ALL ON SCHEMA screen_to_sop FROM anon;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        REVOKE ALL ON SCHEMA screen_to_sop FROM authenticated;
+    END IF;
+END
+$$;
+
+CREATE TABLE IF NOT EXISTS screen_to_sop.workflow_runs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     source_type TEXT NOT NULL CHECK (source_type IN ('sample', 'upload', 'screen_record')),
     sample_id TEXT,
@@ -26,9 +43,9 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS workflow_steps (
+CREATE TABLE IF NOT EXISTS screen_to_sop.workflow_steps (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    run_id UUID NOT NULL REFERENCES workflow_runs(id) ON DELETE CASCADE,
+    run_id UUID NOT NULL REFERENCES screen_to_sop.workflow_runs(id) ON DELETE CASCADE,
     step_number INTEGER NOT NULL CHECK (step_number >= 1),
     timestamp_sec NUMERIC(8, 2) NOT NULL DEFAULT 0.00,
     action_type TEXT NOT NULL CHECK (action_type IN ('navigate', 'click', 'fill', 'select', 'wait', 'download', 'submit')),
@@ -41,7 +58,7 @@ CREATE TABLE IF NOT EXISTS workflow_steps (
     UNIQUE (run_id, step_number)
 );
 
-CREATE TABLE IF NOT EXISTS eval_runs (
+CREATE TABLE IF NOT EXISTS screen_to_sop.eval_runs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     run_label TEXT NOT NULL,
     mode TEXT NOT NULL CHECK (mode IN ('ci_mock', 'live_gemini')),
@@ -55,6 +72,6 @@ CREATE TABLE IF NOT EXISTS eval_runs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_workflow_runs_created_at ON workflow_runs (created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_workflow_steps_run_id ON workflow_steps (run_id, step_number);
-CREATE INDEX IF NOT EXISTS idx_eval_runs_created_at ON eval_runs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_workflow_runs_created_at ON screen_to_sop.workflow_runs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_workflow_steps_run_id ON screen_to_sop.workflow_steps (run_id, step_number);
+CREATE INDEX IF NOT EXISTS idx_eval_runs_created_at ON screen_to_sop.eval_runs (created_at DESC);

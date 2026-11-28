@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 from app import main
 from app.config import Settings
 from app.schemas import AnalyzeWorkflowResponse
+from app.services import persistence
 from app.services.persistence import WorkflowRepository
 from app.services.pii_sanitizer import sanitize_workflow
 from app.services.sample_loader import load_sample_workflow
@@ -188,8 +190,104 @@ def test_repository_saves_sanitized_run_and_steps_via_transaction() -> None:
     assert run_id == "11111111-2222-3333-4444-555555555555"
     assert fake_conn.committed is True
     assert len(executed) == 1 + len(sanitization.workflow.steps)
-    assert "INSERT INTO workflow_runs" in executed[0][0]
-    assert "INSERT INTO workflow_steps" in executed[1][0]
+    assert "INSERT INTO screen_to_sop.workflow_runs" in executed[0][0]
+    assert "INSERT INTO screen_to_sop.workflow_steps" in executed[1][0]
+
+
+def test_repository_lists_runs_from_isolated_schema() -> None:
+    executed_queries: list[tuple[str, tuple[Any, ...]]] = []
+
+    class FakeCursor:
+        def __enter__(self) -> FakeCursor:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def execute(self, sql: str, params: tuple[Any, ...]) -> None:
+            executed_queries.append((sql.strip(), params))
+
+        def fetchall(self) -> list[dict[str, Any]]:
+            return [
+                {
+                    "id": "11111111-2222-3333-4444-555555555555",
+                    "source_type": "sample",
+                    "sample_id": "sample_01_order_export",
+                    "workflow_title": "Order Export",
+                    "automation_mode": "playwright_python",
+                    "frame_count": 6,
+                    "redaction_count": 2,
+                    "verification_passed": True,
+                    "model_used": "deterministic_sample_fallback",
+                    "latency_ms": 120,
+                    "created_at": "2026-11-28T00:00:00+00:00",
+                }
+            ]
+
+    class FakeConn:
+        def __enter__(self) -> FakeConn:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def cursor(self) -> FakeCursor:
+            return FakeCursor()
+
+    repo = WorkflowRepository("postgresql://fake/db")
+    repo._connect = lambda: FakeConn()  # type: ignore[method-assign]
+
+    runs = repo.list_recent_runs(limit=5)
+    assert len(runs) == 1
+    assert runs[0].workflow_title == "Order Export"
+    assert "FROM screen_to_sop.workflow_runs" in executed_queries[0][0]
+    assert executed_queries[0][1] == (5,)
+
+
+def test_repository_configures_pgbouncer_safe_pool(monkeypatch: Any) -> None:
+    captured: dict[str, Any] = {}
+
+    class FakePool:
+        closed = False
+
+        def __init__(self, **kwargs: Any) -> None:
+            captured.update(kwargs)
+
+        def close(self) -> None:
+            self.closed = True
+
+    monkeypatch.setattr(persistence, "ConnectionPool", FakePool)
+
+    repo = WorkflowRepository("postgresql://fake:6543/postgres", max_size=10)
+    pool = repo._get_pool()
+
+    assert isinstance(pool, FakePool)
+    assert repo.max_size == 4
+    assert captured["min_size"] == 0
+    assert captured["max_size"] == 4
+    assert captured["kwargs"]["prepare_threshold"] is None
+
+    default_repo = WorkflowRepository("postgresql://fake:6543/postgres")
+    assert default_repo.max_size == 3
+
+    repo.close()
+    assert pool.closed is True
+
+
+def test_sql_schema_uses_screen_to_sop_isolation_and_revokes_public_roles() -> None:
+    schema_path = Path(__file__).resolve().parents[2] / "sql" / "001_schema.sql"
+    sql_text = schema_path.read_text(encoding="utf-8")
+
+    assert "CREATE SCHEMA IF NOT EXISTS screen_to_sop;" in sql_text
+    assert "REVOKE ALL ON SCHEMA screen_to_sop FROM PUBLIC;" in sql_text
+    assert "REVOKE ALL ON SCHEMA screen_to_sop FROM anon;" in sql_text
+    assert "REVOKE ALL ON SCHEMA screen_to_sop FROM authenticated;" in sql_text
+    assert "CREATE TABLE IF NOT EXISTS screen_to_sop.workflow_runs" in sql_text
+    assert "CREATE TABLE IF NOT EXISTS screen_to_sop.workflow_steps" in sql_text
+    assert "CREATE TABLE IF NOT EXISTS screen_to_sop.eval_runs" in sql_text
+    assert "REFERENCES screen_to_sop.workflow_runs(id)" in sql_text
+    assert "CREATE TABLE IF NOT EXISTS workflow_" not in sql_text
+    assert "CREATE TABLE IF NOT EXISTS eval_runs" not in sql_text
 
 
 def test_runs_endpoint_returns_empty_list_when_persistence_disabled() -> None:
