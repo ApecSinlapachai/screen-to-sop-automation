@@ -1,4 +1,4 @@
-name: CI — Backend Lint, Tests & Golden Evals
+name: CI — Backend & Frontend Quality Gates
 
 on:
   push:
@@ -45,3 +45,32 @@ jobs:
           name: golden-eval-summary
           path: api/eval_summary.json
           retention-days: 14
+
+  frontend-quality-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build

@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #f6f8fb;
+  --surface-panel: #ffffff;
+  --surface-subtle: #eff3f8;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --border-hairline: #dce3ec;
+  --accent-cobalt: #1d4ed8;
+  --accent-cobalt-hover: #1e40af;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-thai), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clean, readable SOP Markdown typography (English + Thai friendly) */
+.sop-markdown h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+  margin-bottom: 0.75rem;
+}
+
+.sop-markdown h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #0f172a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.625rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sop-markdown h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.sop-markdown p {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: #334155;
+  margin-bottom: 0.75rem;
+}
+
+.sop-markdown ul,
+.sop-markdown ol {
+  margin-bottom: 0.9rem;
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: #334155;
+}
+
+.sop-markdown ul {
+  list-style-type: disc;
+}
+
+.sop-markdown ol {
+  list-style-type: decimal;
+}
+
+.sop-markdown li {
+  margin-bottom: 0.3rem;
+}
+
+.sop-markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background-color: #eff3f8;
+  color: #1e3a8a;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+.sop-markdown pre {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.9rem 0;
+}
+
+.sop-markdown pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.sop-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.9rem 0;
+  font-size: 0.85rem;
+}
+
+.sop-markdown th {
+  text-align: left;
+  font-weight: 600;
+  color: #0f172a;
+  background-color: #f1f5f9;
+  border: 1px solid #dce3ec;
+  padding: 0.5rem 0.65rem;
+}
+
+.sop-markdown td {
+  border: 1px solid #dce3ec;
+  padding: 0.5rem 0.65rem;
+  color: #334155;
+  vertical-align: top;
+}
+
+.sop-markdown blockquote {
+  border-left: 3px solid #1d4ed8;
+  padding-left: 0.85rem;
+  color: #475569;
+  margin: 0.75rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
