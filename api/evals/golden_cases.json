@@ -1,0 +1,265 @@
+[
+  {
+    "case_id": "eval_01_sample_order_export",
+    "description": "Sample 01 delayed order export produces clean Playwright Python script and SOP",
+    "kind": "sample",
+    "sample_id": "sample_01_order_export",
+    "expected_mode": "playwright_python",
+    "min_redactions": 0,
+    "expect_repair": false,
+    "forbidden_substrings": []
+  },
+  {
+    "case_id": "eval_02_sample_ticket_pii",
+    "description": "Sample 02 support ticket redacts password, email, Thai phone, and Thai National ID",
+    "kind": "sample",
+    "sample_id": "sample_02_ticket_status",
+    "expected_mode": "playwright_python",
+    "min_redactions": 4,
+    "expect_repair": false,
+    "forbidden_substrings": [
+      "DemoPass!2026",
+      "somchai.demo@example.com",
+      "081-000-0000",
+      "1-1000-00000-00-0"
+    ]
+  },
+  {
+    "case_id": "eval_03_sample_vendor_n8n",
+    "description": "Sample 03 vendor intake generates schema-valid n8n JSON with $env placeholders",
+    "kind": "sample",
+    "sample_id": "sample_03_vendor_intake",
+    "expected_mode": "n8n_json",
+    "min_redactions": 0,
+    "expect_repair": false,
+    "forbidden_substrings": []
+  },
+  {
+    "case_id": "eval_04_thai_sop_mixed_pii",
+    "description": "Thai-language customer verification workflow redacts +66 phone, Thai ID, and email",
+    "kind": "workflow",
+    "expected_mode": "playwright_python",
+    "min_redactions": 3,
+    "expect_repair": false,
+    "forbidden_substrings": [
+      "+6681-234-5678",
+      "1-2345-67890-12-3",
+      "nattapong.demo@example.com"
+    ],
+    "workflow": {
+      "workflow_title": "อัปเดตข้อมูลยืนยันตัวตนลูกค้า",
+      "goal_summary": "ตรวจสอบข้อมูลลูกค้าและบันทึกผลการยืนยันตัวตนในระบบหลังบ้าน",
+      "target_app_or_url": "https://crm-demo.example.internal/customers",
+      "recommended_automation_mode": "playwright_python",
+      "rationale": "Back-office Thai CRM portal requires browser automation.",
+      "steps": [
+        {
+          "step_number": 1,
+          "timestamp_sec": 0.0,
+          "action_type": "navigate",
+          "ui_target": "หน้าค้นหาลูกค้า",
+          "selector_hint": "https://crm-demo.example.internal/customers",
+          "input_value": "https://crm-demo.example.internal/customers",
+          "expected_result": "แสดงหน้าค้นหาลูกค้า",
+          "contains_sensitive_data": false,
+          "risk_level": "low"
+        },
+        {
+          "step_number": 2,
+          "timestamp_sec": 8.0,
+          "action_type": "fill",
+          "ui_target": "หมายเหตุข้อมูลติดต่อ",
+          "selector_hint": "textarea[name='customer_note']",
+          "input_value": "โทร +6681-234-5678 บัตร 1-2345-67890-12-3 อีเมล nattapong.demo@example.com",
+          "expected_result": "บันทึกข้อมูลติดต่อที่ถูก redact แล้ว",
+          "contains_sensitive_data": true,
+          "risk_level": "high"
+        },
+        {
+          "step_number": 3,
+          "timestamp_sec": 15.0,
+          "action_type": "submit",
+          "ui_target": "ปุ่มบันทึกข้อมูล",
+          "selector_hint": "button[type='submit']",
+          "input_value": null,
+          "expected_result": "ระบบแสดงข้อความบันทึกสำเร็จ",
+          "contains_sensitive_data": false,
+          "risk_level": "low"
+        }
+      ],
+      "detected_env_vars": []
+    }
+  },
+  {
+    "case_id": "eval_05_api_token_redaction",
+    "description": "Workflow containing synthetic API tokens redacts all tokens in n8n JSON output",
+    "kind": "workflow",
+    "expected_mode": "n8n_json",
+    "min_redactions": 1,
+    "expect_repair": false,
+    "forbidden_substrings": [
+      "sk-demo1234567890abcdef1234"
+    ],
+    "workflow": {
+      "workflow_title": "Sync Billing Webhook to ERP",
+      "goal_summary": "Forward paid invoice events from webhook to ERP API using tokenized auth.",
+      "target_app_or_url": "https://erp-demo.example.internal/api/invoices",
+      "recommended_automation_mode": "n8n_json",
+      "rationale": "API-to-API webhook integration is ideal for n8n.",
+      "steps": [
+        {
+          "step_number": 1,
+          "timestamp_sec": 0.0,
+          "action_type": "navigate",
+          "ui_target": "Invoice Paid Webhook",
+          "selector_hint": "POST /webhook/invoice-paid",
+          "input_value": "https://intake.example.internal/webhook/invoice-paid",
+          "expected_result": "Webhook payload received",
+          "contains_sensitive_data": false,
+          "risk_level": "low"
+        },
+        {
+          "step_number": 2,
+          "timestamp_sec": 6.0,
+          "action_type": "submit",
+          "ui_target": "Call ERP Invoice Endpoint",
+          "selector_hint": "POST https://erp-demo.example.internal/api/invoices",
+          "input_value": "sk-demo1234567890abcdef1234",
+          "expected_result": "ERP creates invoice record",
+          "contains_sensitive_data": true,
+          "risk_level": "high"
+        }
+      ],
+      "detected_env_vars": []
+    }
+  },
+  {
+    "case_id": "eval_06_multi_password_fields",
+    "description": "Multi-step login with password and OTP fields parameterizes both as STEP_*_SECRET",
+    "kind": "workflow",
+    "expected_mode": "playwright_python",
+    "min_redactions": 2,
+    "expect_repair": false,
+    "forbidden_substrings": [
+      "SyntheticAdminPass#99",
+      "849201"
+    ],
+    "workflow": {
+      "workflow_title": "Admin Portal MFA Sign-In",
+      "goal_summary": "Log in with password and OTP code, then open the audit log.",
+      "target_app_or_url": "https://admin-demo.example.internal/login",
+      "recommended_automation_mode": "playwright_python",
+      "rationale": "Interactive MFA form requires Playwright with injected secrets.",
+      "steps": [
+        {
+          "step_number": 1,
+          "timestamp_sec": 0.0,
+          "action_type": "fill",
+          "ui_target": "Admin Password input",
+          "selector_hint": "input[type='password']",
+          "input_value": "SyntheticAdminPass#99",
+          "expected_result": "Password entered",
+          "contains_sensitive_data": true,
+          "risk_level": "high"
+        },
+        {
+          "step_number": 2,
+          "timestamp_sec": 5.0,
+          "action_type": "fill",
+          "ui_target": "One-Time OTP code",
+          "selector_hint": "input[name='otp_code']",
+          "input_value": "849201",
+          "expected_result": "OTP submitted",
+          "contains_sensitive_data": true,
+          "risk_level": "high"
+        },
+        {
+          "step_number": 3,
+          "timestamp_sec": 10.0,
+          "action_type": "click",
+          "ui_target": "Open Audit Log",
+          "selector_hint": "a[href='/audit']",
+          "input_value": null,
+          "expected_result": "Audit log table loads",
+          "contains_sensitive_data": false,
+          "risk_level": "low"
+        }
+      ],
+      "detected_env_vars": []
+    }
+  },
+  {
+    "case_id": "eval_07_raw_keyframes_fallback",
+    "description": "Raw keyframes without GEMINI_API_KEY deterministically produce verified Playwright script",
+    "kind": "keyframes",
+    "keyframe_count": 4,
+    "expected_mode": "playwright_python",
+    "min_redactions": 0,
+    "expect_repair": false,
+    "forbidden_substrings": []
+  },
+  {
+    "case_id": "eval_08_raw_keyframes_n8n_fallback",
+    "description": "Raw keyframes targeting n8n_json without API key produce valid n8n workflow JSON",
+    "kind": "keyframes",
+    "keyframe_count": 3,
+    "expected_mode": "n8n_json",
+    "min_redactions": 0,
+    "expect_repair": false,
+    "forbidden_substrings": []
+  },
+  {
+    "case_id": "eval_09_self_repair_forbidden_ops",
+    "description": "Self-repair recovers from Playwright candidate containing os.system and eval",
+    "kind": "repair",
+    "sample_id": "sample_01_order_export",
+    "expected_mode": "playwright_python",
+    "min_redactions": 0,
+    "expect_repair": true,
+    "initial_script": "import os\nos.system('echo unsafe')\neval('1 + 1')\n",
+    "forbidden_substrings": [
+      "os.system",
+      "eval("
+    ]
+  },
+  {
+    "case_id": "eval_10_self_repair_syntax_error",
+    "description": "Self-repair recovers from syntactically broken Playwright Python candidate",
+    "kind": "repair",
+    "sample_id": "sample_01_order_export",
+    "expected_mode": "playwright_python",
+    "min_redactions": 0,
+    "expect_repair": true,
+    "initial_script": "def run(:\n    page.goto('unterminated\n",
+    "forbidden_substrings": [
+      "def run(:"
+    ]
+  },
+  {
+    "case_id": "eval_11_self_repair_n8n_leaked_secret",
+    "description": "Self-repair scrubs leaked email and Thai phone from n8n JSON candidate",
+    "kind": "repair",
+    "sample_id": "sample_03_vendor_intake",
+    "expected_mode": "n8n_json",
+    "min_redactions": 0,
+    "expect_repair": true,
+    "initial_script": "{\"name\": \"Leaked\", \"nodes\": [{\"name\": \"Hook\", \"type\": \"n8n-nodes-base.webhook\", \"position\": [240, 300], \"parameters\": {\"email\": \"leak.demo@example.com\", \"phone\": \"089-999-8888\"}}], \"connections\": {}}",
+    "forbidden_substrings": [
+      "leak.demo@example.com",
+      "089-999-8888"
+    ]
+  },
+  {
+    "case_id": "eval_12_self_repair_n8n_invalid_schema",
+    "description": "Self-repair regenerates valid n8n JSON when candidate has invalid JSON/schema",
+    "kind": "repair",
+    "sample_id": "sample_03_vendor_intake",
+    "expected_mode": "n8n_json",
+    "min_redactions": 0,
+    "expect_repair": true,
+    "initial_script": "{\"name\": \"Broken n8n\", \"nodes\": []}",
+    "forbidden_substrings": [
+      "Broken n8n"
+    ]
+  }
+]
