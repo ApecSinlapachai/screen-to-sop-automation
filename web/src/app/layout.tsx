@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     "Turn a short screen recording or synthetic sample into a team-ready SOP and a verified Playwright or n8n automation script with zero hardcoded secrets.",
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem("screen-to-sop-theme");var d=t==="dark";document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,9 +43,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${notoSansThai.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] antialiased transition-colors duration-200">
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,8 +1,8 @@
 # PROGRESS — `screen-to-sop-automation`
 
 - **Last Updated:** 2026-11-28
-- **Last Commit:** `c5c8fde` (`feat: add PG16 persistence, SHA-256 IP rate limiter, auth guard, and free-tier deploy configs`)
-- **Current Phase:** Live Cloud Deploy Complete (Render Free + Vercel Hobby + Shared Supabase `screen_to_sop` Schema) → Remaining: 60s Demo GIF
+- **Last Commit:** `feat(web): refine workbench UX/UI, fix Mermaid flowchart layout, unify Record & Upload, and add Light/Dark mode`
+- **Current Phase:** Live Cloud Deploy Complete & Frontend UX/UI Overhaul Verified → Remaining: 60s Demo GIF + Redeploy Vercel (`web/`)
 
 > **Handoff Rule:** Keep this file crisp and factual. Update it immediately after every completed task (alongside `git commit`) so any new model or chat session can resume in < 10 seconds.
 
@@ -27,6 +27,12 @@
 - [x] Verified full quality gates: `ruff check .`, `ruff format --check .`, `pytest -q` (40 passed), `python -m evals.run_evals` (`12/12 passed`, `100%` syntax valid, `100%` zero secret leaks), and `web/` `npm run typecheck`, `npm run lint`, `npm run build`.
 
 - [x] Deployed live end-to-end on `$0/mo` stack: Shared Supabase Free (`screen_to_sop.*` schema verified with live runs), Render Free (`screen-to-sop-api`, `ENABLE_DB_PERSISTENCE=true`, Transaction Pooler `port 6543`), and Vercel Hobby (`web/`).
+- [x] Refined frontend UX/UI (`web/`):
+  - Replaced Mermaid v11 runtime SVG inflation bug (`2140x15520`) with a crisp native parsed flowchart viewer (`MermaidDiagram.tsx`) supporting Zoom (`60%–160%`), Copy, `View source` toggle, and `ENV` badges, plus stripped duplicate ` ```mermaid ` fences from Markdown preview while keeping `Copy Markdown` / `Download .md` intact.
+  - Unified `Record` & `Upload` into a single `Record & Upload` tab (`CapturePanel.tsx`) with live screen recording plus real drag-and-drop (`onDragEnter`/`onDragOver`/`onDragLeave`/`onDrop`) and explicit `Browse file` button.
+  - Added Light / Dark mode toggle (`ThemeToggle.tsx`, `@custom-variant dark`, FOUC-free init script in `layout.tsx`, accessible `.dark .sop-markdown` typography).
+  - Fixed SOP/Steps horizontal table overflow (`overflow-x-auto` wrappers + `overflow-x-clip`), replaced initial `API offline` flash with `Connecting...`, clarified `.env vars` vs `redacted` pills, compacted mobile header, and added mobile auto-scroll on run.
+  - Verified `npm run typecheck`, `npm run lint`, `npm run build`, and live browser checks (`1440x900` Light/Dark + `375x812` mobile, `0` console/network errors).
 
 ## 🔄 Remaining Manual Launch Steps (Human Actions)
 1. **Demo GIF (separate):** Record the 60-second Demo GIF (`docs/assets/demo.gif`) following `README.md` and uncomment the image link in `README.md`.

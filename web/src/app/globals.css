@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --surface-canvas: #f6f8fb;
   --surface-panel: #ffffff;
@@ -10,6 +12,18 @@
   --border-hairline: #dce3ec;
   --accent-cobalt: #1d4ed8;
   --accent-cobalt-hover: #1e40af;
+}
+
+.dark {
+  --surface-canvas: #0b1120;
+  --surface-panel: #111827;
+  --surface-subtle: #1e293b;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border-hairline: #1f2937;
+  --accent-cobalt: #3b82f6;
+  --accent-cobalt-hover: #2563eb;
 }
 
 @theme inline {
@@ -116,15 +130,25 @@ body {
   font-weight: 600;
   color: #0f172a;
   background-color: #f1f5f9;
-  border: 1px solid #dce3ec;
-  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid #dce3ec;
+  border-right: 1px solid #dce3ec;
+  padding: 0.55rem 0.75rem;
+}
+
+.sop-markdown th:last-child {
+  border-right: none;
 }
 
 .sop-markdown td {
-  border: 1px solid #dce3ec;
-  padding: 0.5rem 0.65rem;
+  border-top: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  padding: 0.55rem 0.75rem;
   color: #334155;
   vertical-align: top;
+}
+
+.sop-markdown td:last-child {
+  border-right: none;
 }
 
 .sop-markdown blockquote {
@@ -132,6 +156,61 @@ body {
   padding-left: 0.85rem;
   color: #475569;
   margin: 0.75rem 0;
+}
+
+/* Dark mode SOP Markdown contrast (>= 4.5:1) */
+.dark .sop-markdown h1,
+.dark .sop-markdown h2 {
+  color: #f1f5f9;
+  border-bottom-color: #334155;
+}
+
+.dark .sop-markdown h3 {
+  color: #e2e8f0;
+}
+
+.dark .sop-markdown p,
+.dark .sop-markdown ul,
+.dark .sop-markdown ol {
+  color: #cbd5e1;
+}
+
+.dark .sop-markdown strong {
+  color: #f8fafc;
+}
+
+.dark .sop-markdown code {
+  background-color: #1e293b;
+  color: #93c5fd;
+}
+
+.dark .sop-markdown pre {
+  background-color: #020617;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+}
+
+.dark .sop-markdown pre code {
+  background: transparent;
+  color: inherit;
+}
+
+.dark .sop-markdown th {
+  color: #f1f5f9;
+  background-color: #1e293b;
+  border-bottom-color: #334155;
+  border-right-color: #334155;
+}
+
+.dark .sop-markdown td {
+  border-top-color: #1f2937;
+  border-right-color: #1f2937;
+  color: #cbd5e1;
+}
+
+.dark .sop-markdown blockquote {
+  border-left-color: #3b82f6;
+  color: #94a3b8;
 }
 
 @media (prefers-reduced-motion: reduce) {
