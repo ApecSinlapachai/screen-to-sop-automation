@@ -2,7 +2,7 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 ActionType = Literal["navigate", "click", "fill", "select", "wait", "download", "submit"]
 RiskLevel = Literal["low", "medium", "high"]
@@ -109,3 +109,40 @@ class VisionExtractionResult(BaseModel):
     used_fallback: bool = False
     fallback_reason: str | None = None
     attempted_models: list[str] = Field(default_factory=list)
+
+
+class SopDocument(BaseModel):
+    markdown: str = Field(min_length=1)
+    mermaid_flowchart: str = Field(min_length=1)
+    step_count: int = Field(ge=1)
+
+
+class ScriptSynthesisResult(BaseModel):
+    automation_mode: AutomationMode
+    script_content: str = Field(min_length=1)
+    filename: str = Field(min_length=1)
+    verification: VerificationReport
+    repair_attempts: int = Field(ge=0, default=0)
+
+
+class AnalyzeWorkflowRequest(BaseModel):
+    sample_id: str | None = Field(default=None, min_length=1, max_length=100)
+    keyframes: list[KeyframeInput] | None = Field(default=None, max_length=14)
+    target_mode: AutomationMode | None = None
+    prefer_complex: bool = False
+
+    @model_validator(mode="after")
+    def _require_sample_or_keyframes(self) -> "AnalyzeWorkflowRequest":
+        if not self.sample_id and not self.keyframes:
+            raise ValueError("Either sample_id or keyframes must be provided")
+        return self
+
+
+class AnalyzeWorkflowResponse(BaseModel):
+    workflow: WorkflowExtractionOutput
+    sanitization: SanitizationResult
+    sop: SopDocument
+    script: ScriptSynthesisResult
+    model_used: str = Field(min_length=1)
+    used_fallback: bool = False
+    fallback_reason: str | None = None
