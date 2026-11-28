@@ -1,0 +1,117 @@
+{
+  "sample_id": "sample_01_order_export",
+  "title": "Daily Delayed Order CSV Export",
+  "description": "Filter delayed e-commerce orders in the internal ops portal and download a daily CSV report.",
+  "category": "Operations",
+  "recommended_automation_mode": "playwright_python",
+  "duration_sec": 34.0,
+  "keyframe_count": 6,
+  "keyframes": [
+    {
+      "timestamp_sec": 0.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 6.5,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 13.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 20.5,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 27.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 34.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    }
+  ],
+  "workflow": {
+    "workflow_title": "Daily Delayed Order CSV Export",
+    "goal_summary": "Open the internal order operations portal, filter for yesterday's delayed shipments, and export the results as a CSV file for daily standup review.",
+    "target_app_or_url": "https://ops-demo.example.internal/orders",
+    "recommended_automation_mode": "playwright_python",
+    "rationale": "UI-driven filtering and browser file download inside an internal portal without a public export API is best automated with Playwright Python.",
+    "steps": [
+      {
+        "step_number": 1,
+        "timestamp_sec": 0.0,
+        "action_type": "navigate",
+        "ui_target": "Order Operations Dashboard",
+        "selector_hint": "https://ops-demo.example.internal/orders",
+        "input_value": "https://ops-demo.example.internal/orders",
+        "expected_result": "Orders table loads with default date range",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 2,
+        "timestamp_sec": 6.5,
+        "action_type": "select",
+        "ui_target": "Date Range dropdown",
+        "selector_hint": "select[name=\"date_range\"]",
+        "input_value": "YESTERDAY",
+        "expected_result": "Date filter updates to yesterday's window",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 3,
+        "timestamp_sec": 13.0,
+        "action_type": "select",
+        "ui_target": "Shipment Status filter",
+        "selector_hint": "select[name=\"shipment_status\"]",
+        "input_value": "DELAYED",
+        "expected_result": "Status filter is set to DELAYED",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 4,
+        "timestamp_sec": 20.5,
+        "action_type": "click",
+        "ui_target": "Apply Filters button",
+        "selector_hint": "button[data-testid=\"apply-filters\"]",
+        "input_value": null,
+        "expected_result": "Table refreshes with delayed orders only",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 5,
+        "timestamp_sec": 27.0,
+        "action_type": "wait",
+        "ui_target": "Filtered orders table rows",
+        "selector_hint": "table[data-testid=\"orders-table\"] tbody tr",
+        "input_value": null,
+        "expected_result": "At least one delayed order row is visible",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 6,
+        "timestamp_sec": 34.0,
+        "action_type": "download",
+        "ui_target": "Export CSV button",
+        "selector_hint": "button[data-testid=\"export-csv\"]",
+        "input_value": null,
+        "expected_result": "delayed_orders_report.csv downloads cleanly",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      }
+    ],
+    "detected_env_vars": []
+  }
+}

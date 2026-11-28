@@ -1,0 +1,117 @@
+{
+  "sample_id": "sample_02_ticket_status",
+  "title": "Support Refund Ticket Status Update (PII Redaction Demo)",
+  "description": "Sign in to the synthetic support desk, verify customer identity fields, and update a refund ticket status while proving PDPA/secret redaction.",
+  "category": "Customer Support",
+  "recommended_automation_mode": "playwright_python",
+  "duration_sec": 48.0,
+  "keyframe_count": 6,
+  "keyframes": [
+    {
+      "timestamp_sec": 0.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 9.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 18.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 28.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 38.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "timestamp_sec": 48.0,
+      "mime_type": "image/png",
+      "data_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    }
+  ],
+  "workflow": {
+    "workflow_title": "Support Refund Ticket Status Update",
+    "goal_summary": "Authenticate into the support desk portal, locate refund ticket #REF-9021, log customer verification details, and mark the ticket as APPROVED_FOR_REFUND.",
+    "target_app_or_url": "https://support-demo.example.internal/tickets/REF-9021",
+    "recommended_automation_mode": "playwright_python",
+    "rationale": "Multi-step support portal login and form submission with sensitive customer verification fields requires Playwright Python with environment-injected secrets.",
+    "steps": [
+      {
+        "step_number": 1,
+        "timestamp_sec": 0.0,
+        "action_type": "navigate",
+        "ui_target": "Support Desk Login Page",
+        "selector_hint": "https://support-demo.example.internal/login",
+        "input_value": "https://support-demo.example.internal/login",
+        "expected_result": "Agent login form is rendered",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 2,
+        "timestamp_sec": 9.0,
+        "action_type": "fill",
+        "ui_target": "Agent Password input",
+        "selector_hint": "input[type=\"password\"][name=\"agent_password\"]",
+        "input_value": "DemoPass!2026",
+        "expected_result": "Password field is populated securely",
+        "contains_sensitive_data": true,
+        "risk_level": "high"
+      },
+      {
+        "step_number": 3,
+        "timestamp_sec": 18.0,
+        "action_type": "fill",
+        "ui_target": "Customer Verification Note",
+        "selector_hint": "textarea[name=\"verification_note\"]",
+        "input_value": "Verified requester somchai.demo@example.com phone 081-000-0000 Thai ID 1-1000-00000-00-0",
+        "expected_result": "Synthetic customer verification details entered",
+        "contains_sensitive_data": true,
+        "risk_level": "high"
+      },
+      {
+        "step_number": 4,
+        "timestamp_sec": 28.0,
+        "action_type": "select",
+        "ui_target": "Ticket Status dropdown",
+        "selector_hint": "select[name=\"ticket_status\"]",
+        "input_value": "APPROVED_FOR_REFUND",
+        "expected_result": "Ticket status changes to APPROVED_FOR_REFUND",
+        "contains_sensitive_data": false,
+        "risk_level": "medium"
+      },
+      {
+        "step_number": 5,
+        "timestamp_sec": 38.0,
+        "action_type": "click",
+        "ui_target": "Notify Customer checkbox",
+        "selector_hint": "input[type=\"checkbox\"][name=\"notify_customer\"]",
+        "input_value": null,
+        "expected_result": "Customer notification flag is enabled",
+        "contains_sensitive_data": false,
+        "risk_level": "low"
+      },
+      {
+        "step_number": 6,
+        "timestamp_sec": 48.0,
+        "action_type": "submit",
+        "ui_target": "Update Ticket button",
+        "selector_hint": "button[type=\"submit\"][data-testid=\"update-ticket\"]",
+        "input_value": null,
+        "expected_result": "Confirmation banner confirms ticket REF-9021 is updated",
+        "contains_sensitive_data": false,
+        "risk_level": "medium"
+      }
+    ],
+    "detected_env_vars": []
+  }
+}

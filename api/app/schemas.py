@@ -86,3 +86,26 @@ class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     auth_mode: Literal["demo_sandbox", "token"]
     version: str = "0.1.0"
+
+
+class SampleWorkflowSummary(BaseModel):
+    sample_id: str = Field(min_length=1, max_length=100)
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=500)
+    category: str = Field(min_length=1, max_length=100)
+    recommended_automation_mode: AutomationMode
+    duration_sec: float = Field(ge=0.0, le=90.0)
+    keyframe_count: int = Field(ge=1, le=14)
+
+
+class SampleWorkflowFixture(SampleWorkflowSummary):
+    keyframes: list[KeyframeInput] = Field(min_length=1, max_length=14)
+    workflow: WorkflowExtractionOutput
+
+
+class VisionExtractionResult(BaseModel):
+    workflow: WorkflowExtractionOutput
+    model_used: str = Field(min_length=1)
+    used_fallback: bool = False
+    fallback_reason: str | None = None
+    attempted_models: list[str] = Field(default_factory=list)
