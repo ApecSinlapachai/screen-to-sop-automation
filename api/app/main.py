@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import AsyncIterator
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -18,7 +19,9 @@ from app.schemas import (
     SampleWorkflowSummary,
     VerificationReport,
     VerifyScriptRequest,
+    WorkflowRunSummary,
 )
+from app.services.persistence import WorkflowRepository
 from app.services.pii_sanitizer import sanitize_workflow
 from app.services.sample_loader import (
     SampleNotFoundError,
@@ -26,11 +29,25 @@ from app.services.sample_loader import (
     load_sample_workflow,
 )
 from app.services.script_synthesizer import synthesize_and_verify
+from app.services.security import (
+    SlidingWindowRateLimiter,
+    enforce_auth_mode,
+    extract_client_ip,
+    validate_keyframe_payload_limits,
+)
 from app.services.sop_composer import compose_sop
 from app.services.verification_harness import verify_script
 from app.services.vision_extractor import extract_workflow
 
 settings = get_settings()
+rate_limiter = SlidingWindowRateLimiter(
+    per_minute=settings.rate_limit_per_min,
+    per_day=settings.rate_limit_per_day,
+    salt=settings.ip_hash_salt,
+)
+repository = WorkflowRepository(
+    settings.database_url if settings.enable_db_persistence else "",
+)
 
 app = FastAPI(
     title="screen-to-sop-automation API",
@@ -62,6 +79,16 @@ def _format_sse(
     return f"event: {event}\ndata: {json.dumps(body)}\n\n"
 
 
+def _enforce_rate_limit(request: Request) -> None:
+    decision = rate_limiter.check_and_record(extract_client_ip(request))
+    if not decision.allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=decision.reason or "Rate limit exceeded.",
+            headers={"Retry-After": str(decision.retry_after_sec)},
+        )
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok", auth_mode=settings.auth_mode)
@@ -72,18 +99,38 @@ def get_samples() -> list[SampleWorkflowSummary]:
     return list_sample_workflows()
 
 
+@app.get("/api/v1/runs", response_model=list[WorkflowRunSummary])
+def get_recent_runs(limit: int = 10) -> list[WorkflowRunSummary]:
+    return repository.list_recent_runs(limit=limit)
+
+
 @app.post("/api/v1/verify", response_model=VerificationReport)
-def verify_artifact(payload: VerifyScriptRequest) -> VerificationReport:
+def verify_artifact(
+    payload: VerifyScriptRequest,
+    http_request: Request,
+) -> VerificationReport:
+    enforce_auth_mode(http_request, settings)
     return verify_script(payload.automation_mode, payload.script_content)
 
 
 @app.post("/api/v1/analyze/stream")
-async def analyze_workflow_stream(request: AnalyzeWorkflowRequest) -> StreamingResponse:
+async def analyze_workflow_stream(
+    request: AnalyzeWorkflowRequest,
+    http_request: Request,
+) -> StreamingResponse:
+    enforce_auth_mode(http_request, settings)
+    _enforce_rate_limit(http_request)
+    validate_keyframe_payload_limits(request.keyframes, settings)
+
+    sample_frame_count = 1
     if request.sample_id is not None:
         try:
-            load_sample_workflow(request.sample_id)
+            fixture = load_sample_workflow(request.sample_id)
+            sample_frame_count = len(fixture.keyframes)
         except SampleNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    started_at = time.perf_counter()
 
     async def event_generator() -> AsyncIterator[str]:
         yield _format_sse(
@@ -143,6 +190,22 @@ async def analyze_workflow_stream(request: AnalyzeWorkflowRequest) -> StreamingR
             used_fallback=extraction.used_fallback,
             fallback_reason=extraction.fallback_reason,
         )
+
+        latency_ms = int((time.perf_counter() - started_at) * 1000)
+        source_type = "sample" if request.sample_id else "upload"
+        frame_count = len(request.keyframes) if request.keyframes else sample_frame_count
+        run_id = repository.save_workflow_run(
+            source_type=source_type,
+            sample_id=request.sample_id,
+            frame_count=frame_count,
+            response=final_response,
+            latency_ms=latency_ms,
+        )
+        if run_id is not None:
+            final_response = final_response.model_copy(
+                update={"run_id": run_id, "persisted": True},
+            )
+
         yield _format_sse(
             "complete",
             stage="complete",

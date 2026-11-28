@@ -1,0 +1,38 @@
+# Render Free Blueprint for screen-to-sop-automation FastAPI backend
+# Deploy on $0/mo Render Free tier + Supabase Free + Vercel Hobby
+
+services:
+  - type: web
+    name: screen-to-sop-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: AUTH_MODE
+        value: demo_sandbox
+      - key: ENABLE_DB_PERSISTENCE
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_FAST_MODEL
+        value: gemini-2.5-flash-lite
+      - key: GEMINI_COMPLEX_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-2.0-flash-lite
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: MAX_KEYFRAMES_PER_RUN
+        value: "14"
+      - key: MAX_FRAME_BYTES
+        value: "307200"
+      - key: RATE_LIMIT_PER_MIN
+        value: "10"
+      - key: RATE_LIMIT_PER_DAY
+        value: "30"
+      - key: IP_HASH_SALT
+        generateValue: true

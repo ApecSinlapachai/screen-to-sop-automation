@@ -146,3 +146,19 @@ class AnalyzeWorkflowResponse(BaseModel):
     model_used: str = Field(min_length=1)
     used_fallback: bool = False
     fallback_reason: str | None = None
+    run_id: str | None = None
+    persisted: bool = False
+
+
+class WorkflowRunSummary(BaseModel):
+    id: str = Field(min_length=1)
+    source_type: Literal["sample", "upload", "screen_record"]
+    sample_id: str | None = None
+    workflow_title: str = Field(min_length=1)
+    automation_mode: AutomationMode
+    frame_count: int = Field(ge=1, le=14)
+    redaction_count: int = Field(ge=0)
+    verification_passed: bool
+    model_used: str = Field(min_length=1)
+    latency_ms: int = Field(ge=0)
+    created_at: str = Field(min_length=1)

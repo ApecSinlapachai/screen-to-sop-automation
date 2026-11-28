@@ -19,13 +19,14 @@ services:
 
   api:
     build:
-      context: ./api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: api/Dockerfile
     container_name: screen_to_sop_api
     env_file:
       - .env.example
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/screen_to_sop
+      ENABLE_DB_PERSISTENCE: "true"
     ports:
       - "8000:8000"
     depends_on:
