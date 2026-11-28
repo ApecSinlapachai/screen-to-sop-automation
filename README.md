@@ -70,6 +70,7 @@ This boots PostgreSQL 16 (auto-initialized from `sql/001_schema.sql`) and the Fa
 ## `$0/mo` Cloud Deployment Guide
 1. **Database (Optional — Shared Supabase Free):** In your existing Supabase Free project's SQL Editor, run [`sql/001_schema.sql`](sql/001_schema.sql). All tables are isolated in the `screen_to_sop` schema (`REVOKE ALL` from `PUBLIC`/`anon`/`authenticated` for `0` Security Linter warnings) and the API uses a PgBouncer-safe pool (`prepare_threshold=None`, `max_size=3`) compatible with Transaction Pooler (`port 6543`).
 2. **Backend (Render Free):** Connect this repo to Render using [`render.yaml`](render.yaml). Set `GEMINI_API_KEY`, `ALLOWED_ORIGINS` (your Vercel URL), and optionally `DATABASE_URL` (Supabase Transaction Pooler `port 6543`) + `ENABLE_DB_PERSISTENCE=true`.
+   > **Note (`render.yaml` Blueprint Sync):** `render.yaml` defaults `ENABLE_DB_PERSISTENCE` to `"false"` so stateless deploys work out of the box. If you enable Supabase persistence (`true`) in the Render Dashboard and later run **Manual Sync** on the Blueprint, double-check that `ENABLE_DB_PERSISTENCE` was not reset back to `false`.
 3. **Frontend (Vercel Hobby):** Import the repo in Vercel with Root Directory set to `web/`, and configure one server-side environment variable:
    ```text
    BACKEND_API_URL=https://<your-render-service>.onrender.com

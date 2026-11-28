@@ -2,7 +2,7 @@
 
 - **Last Updated:** 2026-11-28
 - **Last Commit:** `c5c8fde` (`feat: add PG16 persistence, SHA-256 IP rate limiter, auth guard, and free-tier deploy configs`)
-- **Current Phase:** Day 1–12 Implementation Complete → Ready for Live Cloud Deploy (Render Free + Vercel Hobby + Supabase Free) & 60s Demo GIF
+- **Current Phase:** Live Cloud Deploy Complete (Render Free + Vercel Hobby + Shared Supabase `screen_to_sop` Schema) → Remaining: 60s Demo GIF
 
 > **Handoff Rule:** Keep this file crisp and factual. Update it immediately after every completed task (alongside `git commit`) so any new model or chat session can resume in < 10 seconds.
 
@@ -26,11 +26,10 @@
   - Bounded PgBouncer-safe `psycopg_pool.ConnectionPool` (`min_size=0`, `max_size=3`, `prepare_threshold=None`) wired with FastAPI `lifespan` shutdown cleanup.
 - [x] Verified full quality gates: `ruff check .`, `ruff format --check .`, `pytest -q` (40 passed), `python -m evals.run_evals` (`12/12 passed`, `100%` syntax valid, `100%` zero secret leaks), and `web/` `npm run typecheck`, `npm run lint`, `npm run build`.
 
+- [x] Deployed live end-to-end on `$0/mo` stack: Shared Supabase Free (`screen_to_sop.*` schema verified with live runs), Render Free (`screen-to-sop-api`, `ENABLE_DB_PERSISTENCE=true`, Transaction Pooler `port 6543`), and Vercel Hobby (`web/`).
+
 ## 🔄 Remaining Manual Launch Steps (Human Actions)
-1. **Shared Supabase Free (Optional DB persistence):** Run `sql/001_schema.sql` in the existing Supabase SQL Editor to create the isolated `screen_to_sop` schema (`0` collisions with `public.*`, `0` Security Linter warnings).
-2. **Render Free:** New → Blueprint → select this repo (`render.yaml`) and set `GEMINI_API_KEY` + `ALLOWED_ORIGINS` (plus `DATABASE_URL` using Transaction Pooler `port 6543` + `ENABLE_DB_PERSISTENCE=true` if enabling Supabase persistence).
-3. **Vercel Hobby:** Import this repo → set Root Directory to `web` → add `BACKEND_API_URL=https://<render-url>.onrender.com`.
-4. **Demo GIF (separate):** Record the 60-second Demo GIF (`docs/assets/demo.gif`) following `README.md` and uncomment the image link in `README.md`.
+1. **Demo GIF (separate):** Record the 60-second Demo GIF (`docs/assets/demo.gif`) following `README.md` and uncomment the image link in `README.md`.
 
 ## 🚧 Blockers / Gotchas for Next Agent
 - Local virtualenv lives at `api/.venv` (managed by `uv`; use `uv pip install --python .\.venv\Scripts\python.exe -e ".[dev]"`).
