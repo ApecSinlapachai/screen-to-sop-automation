@@ -9,8 +9,13 @@
 
 🔗 **[Try Live Workbench (Portfolio Hub)](https://apec-ai-portfolio.vercel.app/demos/screen-to-sop)** · 🌐 **[Standalone App](https://screen-to-sop-automation.vercel.app)** · 💬 **[Ask AI Copilot](https://apec-ai-portfolio.vercel.app/chat?scope=screen-to-sop-automation)** · 📘 **[Swagger API Docs](https://screen-to-sop-api.onrender.com/docs)**
 
-<!-- Replace with recorded 60-second demo GIF: docs/assets/demo.gif -->
-<!-- ![Screen-to-SOP 60-Second Demo](docs/assets/demo.gif) -->
+<p align="center">
+  <a href="https://apec-ai-portfolio.vercel.app/demos/screen-to-sop">
+    <img src="docs/assets/demo-60s.gif" alt="Screen-to-SOP & Verified Automation Generator 60-Second Demo" width="100%" />
+  </a>
+  <br />
+  <sub><em>Click preview to open Live Workbench — Browser Keyframe Extraction, 4-Stage SSE Pipeline, Secret-to-.env Sanitizer &amp; AST-Verified Playwright/n8n Scripts</em></sub>
+</p>
 
 ## Why This Project Exists
 Manual operations and support teams spend hours writing step-by-step SOPs and still have to hand-code browser or webhook automations. Naive video-to-LLM demos fail in production because raw videos blow up server memory/tokens, leak credentials into generated scripts, and output syntactically broken code.
