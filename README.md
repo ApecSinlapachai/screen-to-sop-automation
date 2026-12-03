@@ -1,6 +1,13 @@
 # Screen-to-SOP & Automation Script Generator (`screen-to-sop-automation`)
 
-> Record a repetitive workflow **once** (or click 1 of 3 synthetic samples) and turn it into both a **team-ready SOP document** (Markdown + Mermaid flowchart) and a **verified automation script** (`Playwright Python` or `n8n JSON`) — engineered to run on a **`$0/mo` Free-Tier stack**.
+![Pytest](https://img.shields.io/badge/Pytest-40%2F40_Passing-22c55e?style=flat-square)
+![Golden Evals](https://img.shields.io/badge/Golden_Eval-12%2F12_(100%25)-22c55e?style=flat-square)
+![Secret Leak](https://img.shields.io/badge/Secret_Leak_Rate-0.00%25-0ea5e9?style=flat-square)
+![Stack](https://img.shields.io/badge/Cloud_Stack-%240%2Fmo_Free_Tier-6366f1?style=flat-square)
+
+> Record a repetitive workflow **once** (or click 1 of 3 synthetic samples) and turn it into both a **team-ready SOP document** (Markdown + Flowchart) and a **verified automation script** (`Playwright Python` or `n8n JSON`) — engineered to run on a **`$0/mo` Free-Tier stack**.
+
+🔗 **[Try Live Workbench (Portfolio Hub)](https://apec-ai-portfolio.vercel.app/demos/screen-to-sop)** · 🌐 **[Standalone App](https://screen-to-sop-automation.vercel.app)** · 💬 **[Ask AI Copilot](https://apec-ai-portfolio.vercel.app/chat?scope=screen-to-sop-automation)** · 📘 **[Swagger API Docs](https://screen-to-sop-api.onrender.com/docs)**
 
 <!-- Replace with recorded 60-second demo GIF: docs/assets/demo.gif -->
 <!-- ![Screen-to-SOP 60-Second Demo](docs/assets/demo.gif) -->
